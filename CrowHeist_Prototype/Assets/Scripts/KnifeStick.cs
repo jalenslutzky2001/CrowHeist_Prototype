@@ -12,7 +12,7 @@ public class KnifeStick : MonoBehaviour
     private float maxBounceForce = 2.5f;
     private float bounceIncrease = 0.125f;
     private float resetTime = 1.5f;
-    private Coroutine resetCoroutine;
+    private Coroutine resetBounceCoroutine;
     private Vector3 originalPosition;
     private Quaternion originalRotation;
     private Vector3 originalScale;
@@ -20,6 +20,8 @@ public class KnifeStick : MonoBehaviour
     private Rigidbody rb;
     private BoxCollider[] childColliders;
     private Pickable pickableup;
+    [SerializeField] private Time bounceResetTime;
+    private bool isBouncing = false;
 
     public BoxCollider blade;
     //public BoxCollider bouncer;
@@ -46,8 +48,6 @@ public class KnifeStick : MonoBehaviour
             // Rotate the knife while it's moving
             transform.Rotate(Vector3.forward * rotationSpeed * Time.deltaTime);
             blade.isTrigger = true;
-           
-            
         }
         
     }
@@ -81,7 +81,6 @@ public class KnifeStick : MonoBehaviour
                 rb.isKinematic = true; // Stops physics interactions
                 rb.velocity = Vector3.zero;
                 rotationSpeed = 0f; // Stop spinning
-
             }
 
             // Store world position and rotation before disabling physics
@@ -109,19 +108,34 @@ public class KnifeStick : MonoBehaviour
 
             if (playerController != null && playerController.IsGrounded && Input.GetButton("Jump"))
             {
-                Debug.Log("Player Bounced on Knife!");
+                if (!isBouncing)
+                {
+                    isBouncing = true;
+                }
+
+                if (resetBounceCoroutine != null)
+                {
+                    StopCoroutine(resetBounceCoroutine);
+                }
+
+                
                 playerController.ApplyBounce(bounceForce);
 
+                Debug.Log("Bounce force before: " + bounceForce);
                 // Increase bounce force, capped at maxBounceForce
                 bounceForce = Mathf.Min(bounceForce + bounceIncrease, maxBounceForce);
+                
+                Debug.Log("Bounce force after: " + bounceForce);
 
-                // Reset bounce force if player stops bouncing
-                if (resetCoroutine != null)
-                    StopCoroutine(resetCoroutine);
-                resetCoroutine = StartCoroutine(ResetBounceForce());
+            }
+            else if (playerController != null && playerController.IsGrounded)
+            {
+                if (isBouncing)
+                {
+                    resetBounceCoroutine = StartCoroutine(ResetBounceForce());
+                }
             }
         }
-       
     }
 
     void OnCollisionEnter(Collision collision)
@@ -143,20 +157,23 @@ public class KnifeStick : MonoBehaviour
 
 
     void OnTriggerExit(Collider other)
+    {
+        if (isStuck && other.CompareTag("Wall"))
         {
-            if (isStuck && other.CompareTag("Wall"))
-            {
-                isStuck = false;
-                //bouncer.isTrigger = false;
-            }
+            isStuck = false;
+            //bouncer.isTrigger = false;
         }
+    }
 
-
+    
 
     private IEnumerator ResetBounceForce()
     {
+        Debug.Log("resetting bounce force");
+        isBouncing = true;
         yield return new WaitForSeconds(resetTime);
+        isBouncing = false;
         bounceForce = 1f;
-        Debug.Log("Bounce Force Reset");
+        Debug.Log("Bounce Force Reset: " + bounceForce);
     }
 }
