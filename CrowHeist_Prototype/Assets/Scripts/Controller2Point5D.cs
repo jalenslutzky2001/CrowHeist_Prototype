@@ -510,7 +510,7 @@ namespace KinematicCharacterController.Examples
 
         public void ApplyBounce(float bounceStrength)
         {
-            _rb.velocity = new Vector3(_rb.velocity.x, 0, _rb.velocity.z);
+            //_rb.velocity = new Vector3(_rb.velocity.x, 0, _rb.velocity.z);
             _rb.AddForce(Vector3.up * bounceStrength, ForceMode.VelocityChange);
         }
 

@@ -11,7 +11,7 @@ public class KnifeStick : MonoBehaviour
     private float bounceForce = 1f;
     private float maxBounceForce = 2.5f;
     private float bounceIncrease = 0.125f;
-    private float resetTime = 1.5f;
+    [SerializeField] private float resetTime = 3f;
     private Coroutine resetBounceCoroutine;
     private Vector3 originalPosition;
     private Quaternion originalRotation;
@@ -20,7 +20,6 @@ public class KnifeStick : MonoBehaviour
     private Rigidbody rb;
     private BoxCollider[] childColliders;
     private Pickable pickableup;
-    [SerializeField] private Time bounceResetTime;
     private bool isBouncing = false;
 
     public BoxCollider blade;
