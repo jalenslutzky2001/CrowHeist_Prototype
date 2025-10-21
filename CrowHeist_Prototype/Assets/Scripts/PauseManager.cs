@@ -8,34 +8,34 @@ public class PauseManager : MonoBehaviour
 {
     
     public bool isGamePaused = false; // Variable to track pause state
-    public GameObject PauseMenu; // UI element to show/hide
-    public Button QuitButton; // Reference to the "Quit Button"
-    public Button ResumeButton; // Reference to the "Resume Button"
-    public Button RestartButton; // Reference to the "Restart Button"
+    public GameObject pauseMenu; // UI element to show/hide
+    public Button quitButton; // Reference to the "Quit Button"
+    public Button resumeButton; // Reference to the "Resume Button"
+    public Button restartButton; // Reference to the "Restart Button"
 
     void Start() 
     {
-        if (ResumeButton != null)
+        if (resumeButton != null)
         {
-            ResumeButton.onClick.AddListener(ResumeGame);
+            resumeButton.onClick.AddListener(ResumeGame);
         }
         else
         {
             Debug.Log("Resume Button is not assigned!");
         }
 
-        if (QuitButton != null)
+        if (quitButton != null)
         {
-            QuitButton.onClick.AddListener(QuitGame);
+            quitButton.onClick.AddListener(QuitGame);
         }
         else 
         {
             Debug.Log("Quit Button is not assigned!");
         }
 
-        if (RestartButton != null)
+        if (restartButton != null)
         {
-            RestartButton.onClick.AddListener(RestartGame);
+            restartButton.onClick.AddListener(RestartGame);
         }
         else
         {
@@ -43,7 +43,7 @@ public class PauseManager : MonoBehaviour
         }
     }
 
-    public void Update()
+    void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape)) // Check for Escape key press
         {
@@ -58,27 +58,27 @@ public class PauseManager : MonoBehaviour
         }
     }
 
-    public void PauseGame()
+    void PauseGame()
     {
         isGamePaused = true;
         Time.timeScale = 0f; // Freeze time
-        if (PauseMenu != null)
+        if (pauseMenu != null)
         {
-            PauseMenu.SetActive(true); // Show pause menu
+            pauseMenu.SetActive(true); // Show pause menu
         }
     }
 
-    public void ResumeGame()
+    void ResumeGame()
     {
         isGamePaused = false;
         Time.timeScale = 1f; // Resume time
-        if (PauseMenu != null)
+        if (pauseMenu != null)
         {
-            PauseMenu.SetActive(false); // Hide pause menu
+            pauseMenu.SetActive(false); // Hide pause menu
         }
     }
 
-    public void QuitGame()
+    void QuitGame()
     {
         #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -87,10 +87,8 @@ public class PauseManager : MonoBehaviour
         #endif
     }
 
-    public void RestartGame()
+    void RestartGame()
     {
-        isGamePaused = false;
-        Time.timeScale = 1f; // Resume time
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         Debug.Log("Game is restarting...");
     }
